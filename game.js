@@ -11,12 +11,15 @@ const ROW_GAP = 6;         // Abstand zwischen Häuserreihen
 const SPEED_START = 5;     // Tiefeneinheiten pro Sekunde
 const SPEED_MAX = 12;
 const LANE_SPEED = 9;      // Spurwechsel in Spuren pro Sekunde
+const JUMP_TIME = 0.8;     // Dauer eines Sprungs in Sekunden
+const JUMP_PEAK = 1.9;     // Sprunghöhe in Spurbreiten
+const JUMP_CLEAR = 1.0;    // ab dieser Höhe ist ein niedriges Haus überflogen
 const HOUSE_COLORS = ['#e76f51', '#f4a261', '#e9c46a', '#8ab17d', '#6d9dc5', '#c08497'];
 const ROOF_COLORS = ['#7f1d1d', '#78350f', '#374151', '#1e3a8a'];
 
 let W = 0, H = 0, horizonY = 0, groundY = 0, laneW = 0;
 let state = 'start';       // 'start' | 'play' | 'over'
-let lane, laneX, houses, speed, distance, nextRow, time, overAt;
+let lane, laneX, jumpT, jumpY, houses, speed, distance, nextRow, time, overAt;
 let best = Number(localStorage.getItem('mygame-best') || 0);
 
 function resize() {
@@ -34,6 +37,8 @@ function resize() {
 function reset() {
   lane = 0;
   laneX = 0;
+  jumpT = -1;
+  jumpY = 0;
   houses = [];
   speed = SPEED_START;
   distance = 0;
@@ -55,14 +60,20 @@ function spawnRow() {
       d: SPAWN_D,
       color: HOUSE_COLORS[Math.floor(Math.random() * HOUSE_COLORS.length)],
       roof: ROOF_COLORS[Math.floor(Math.random() * ROOF_COLORS.length)],
-      tall: 1.1 + Math.random() * 0.7,
+      // Niedrige Häuser kann man überspringen, Hochhäuser nicht.
+      high: Math.random() < 0.4,
     });
   }
+  for (const h of houses) if (h.tall === undefined) h.tall = h.high ? 2.3 + Math.random() * 0.4 : 0.9 + Math.random() * 0.15;
 }
 
 function move(dir) {
   if (state !== 'play') return;
   lane = Math.max(-1, Math.min(1, lane + dir));
+}
+
+function jump() {
+  if (state === 'play' && jumpT < 0) jumpT = 0;
 }
 
 function tap() {
@@ -83,6 +94,12 @@ function update(dt) {
   const step = LANE_SPEED * dt;
   laneX = Math.abs(diff) <= step ? lane : laneX + Math.sign(diff) * step;
 
+  if (jumpT >= 0) {
+    jumpT += dt / JUMP_TIME;
+    if (jumpT >= 1) jumpT = -1;
+  }
+  jumpY = jumpT < 0 ? 0 : JUMP_PEAK * 4 * jumpT * (1 - jumpT);
+
   nextRow -= speed * dt;
   if (nextRow <= 0) {
     spawnRow();
@@ -93,7 +110,8 @@ function update(dt) {
   houses = houses.filter(h => h.d > -0.75);
 
   for (const h of houses) {
-    if (h.d < 0.15 && h.d > -0.15 && Math.abs(h.lane - laneX) < 0.55) {
+    if (h.d < 0.15 && h.d > -0.15 && Math.abs(h.lane - laneX) < 0.55 &&
+        (h.high || jumpY < JUMP_CLEAR)) {
       state = 'over';
       overAt = performance.now();
       best = Math.max(best, Math.floor(distance));
@@ -180,13 +198,14 @@ function drawPlayer() {
   const u = laneW * 0.2;                       // Grundeinheit der Figur
   const bob = Math.sin(time * 6) * u * 0.12;
   const x = W / 2 + laneX * laneW;
-  const y = groundY - u * 3.6 + bob;           // Mitte des Rumpfs
+  const y = groundY - u * 3.6 + bob - jumpY * laneW;   // Mitte des Rumpfs
   const tilt = (lane - laneX) * 0.35;
 
   // Schatten auf der Straße
+  const sh = 1 - 0.3 * jumpY / JUMP_PEAK;
   ctx.fillStyle = 'rgba(0,0,0,0.28)';
   ctx.beginPath();
-  ctx.ellipse(x, groundY, u * 1.3, u * 0.35, 0, 0, Math.PI * 2);
+  ctx.ellipse(x, groundY, u * 1.3 * sh, u * 0.35 * sh, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.save();
@@ -208,7 +227,7 @@ function drawPlayer() {
   ctx.fillRect(-u * 1.05, -u * 1.1, u * 2.1, u * 2.1);
 
   // Flammen
-  const flame = u * (1.1 + Math.random() * 0.7);
+  const flame = u * (1.1 + Math.random() * 0.7) * (jumpT >= 0 && jumpT < 0.5 ? 1.8 : 1);
   for (const fx of [-u * 0.5, u * 0.5]) {
     ctx.fillStyle = '#f97316';
     ctx.beginPath();
@@ -264,7 +283,8 @@ function drawHud() {
   } else if (state === 'start') {
     text('Hallo Bruno', H * 0.2, big, '#fde047');
     text('Wische links / rechts', H * 0.2 + big, small);
-    text('Tippen zum Starten', H * 0.2 + big + small * 1.6, small);
+    text('Wische hoch: Sprung über kleine Häuser', H * 0.2 + big + small * 1.6, small * 0.8);
+    text('Tippen zum Starten', H * 0.2 + big + small * 3.2, small);
   } else {
     text('Autsch!', H * 0.2, big, '#fca5a5');
     text(`${Math.floor(distance)} m  ·  Rekord ${best} m`, H * 0.2 + big, small);
@@ -283,17 +303,22 @@ function draw() {
 
 // ---------- Eingabe ----------
 
-let touchX = null, swiped = false;
+let touchX = null, touchY = 0, swiped = false;
 
 canvas.addEventListener('pointerdown', e => {
   touchX = e.clientX;
+  touchY = e.clientY;
   swiped = false;
 });
 canvas.addEventListener('pointermove', e => {
   if (touchX === null || swiped) return;
   const dx = e.clientX - touchX;
-  if (Math.abs(dx) > 28) {
+  const dy = e.clientY - touchY;
+  if (Math.abs(dx) > 28 && Math.abs(dx) >= Math.abs(dy)) {
     move(Math.sign(dx));
+    swiped = true;
+  } else if (dy < -28) {
+    jump();
     swiped = true;
   }
 });
@@ -307,7 +332,8 @@ canvas.addEventListener('pointercancel', () => { touchX = null; });
 window.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft' || e.key === 'a') move(-1);
   else if (e.key === 'ArrowRight' || e.key === 'd') move(1);
-  else if (e.key === ' ' || e.key === 'Enter') tap();
+  else if (e.key === 'ArrowUp' || e.key === 'w') jump();
+  else if (e.key === ' ' || e.key === 'Enter') { if (state === 'play') jump(); else tap(); }
 });
 
 // ---------- Schleife ----------
