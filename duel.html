@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Ball-Duell – myGame</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #111827;
+                 overscroll-behavior: none; font-family: system-ui, sans-serif; color: #f9fafb; }
+    canvas { display: block; width: 100vw; height: 100vh; height: 100dvh;
+             touch-action: none; user-select: none; -webkit-user-select: none; }
+    .back { position: fixed; top: 10px; left: 10px; padding: 8px 14px; border-radius: 999px;
+            background: rgba(17,24,39,0.6); color: #fff; text-decoration: none;
+            font-weight: bold; font-size: 16px; z-index: 2; }
+    #lobby { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+             justify-content: center; gap: 16px; padding: 24px; box-sizing: border-box;
+             background: #111827; text-align: center; overflow-y: auto; }
+    #lobby[hidden], #lobby [hidden] { display: none; }
+    h1 { margin: 0; color: #fde047; font-size: clamp(2rem, 9vw, 3.5rem); }
+    button, input { font: inherit; font-size: 1.2rem; border-radius: 14px; padding: 14px 20px;
+                    border: 2px solid #374151; box-sizing: border-box; }
+    button { background: #fde047; color: #111827; font-weight: bold; border-color: #fde047; }
+    button:disabled { opacity: 0.5; }
+    input { background: #1f2937; color: #f9fafb; width: 7em; text-align: center;
+            text-transform: uppercase; letter-spacing: 0.2em; }
+    .row { display: flex; gap: 10px; }
+    .or { color: #9ca3af; }
+    #code { font-size: 3rem; font-weight: bold; letter-spacing: 0.25em; margin-left: 0.25em; }
+    #qr { display: inline-block; background: #fff; padding: 8px; border-radius: 12px; line-height: 0; }
+    #status { color: #9ca3af; min-height: 1.4em; margin: 0; }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <a class="back" href="./">‹ Menü</a>
+
+  <div id="lobby">
+    <h1>Ball-Duell</h1>
+    <div id="choose">
+      <button id="hostBtn">Spiel eröffnen</button>
+      <p class="or">oder mit Code beitreten</p>
+      <form class="row" id="joinForm">
+        <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters">
+        <button id="joinBtn">Beitreten</button>
+      </form>
+    </div>
+    <div id="hostInfo" hidden>
+      <p class="or">Mitspieler scannt den QR-Code oder gibt den Code ein:</p>
+      <div id="code"></div>
+      <p><span id="qr"></span></p>
+    </div>
+    <p id="status"></p>
+    <button id="againBtn" hidden>Neu verbinden</button>
+  </div>
+
+  <script src="vendor/peerjs.min.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="duel.js"></script>
+</body>
+</html>
