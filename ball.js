@@ -129,7 +129,7 @@ function draw() {
   if (state === 'play') {
     text(String(hits), H * 0.3, big * 2.2, 'rgba(255,255,255,0.1)');
   } else if (state === 'start') {
-    text('Hallo Bruno', H * 0.3, big, '#fde047');
+    text('Ballspiel', H * 0.3, big, '#fde047');
     text('Strich mit dem Finger schieben', H * 0.3 + big, small);
     text('Tippen zum Starten', H * 0.3 + big + small * 1.6, small);
   } else {

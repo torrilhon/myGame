@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Ballspiel – myGame</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #111827;
+                 overscroll-behavior: none; }
+    canvas { display: block; width: 100vw; height: 100vh; height: 100dvh;
+             touch-action: none; user-select: none; -webkit-user-select: none; }
+    .back { position: fixed; top: 10px; left: 10px; padding: 8px 14px; border-radius: 999px;
+            background: rgba(17,24,39,0.6); color: #fff; text-decoration: none;
+            font: bold 16px system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <a class="back" href="./">‹ Menü</a>
+  <script src="ball.js"></script>
+</body>
+</html>

@@ -2,17 +2,53 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>myGame</title>
   <style>
-    html, body { margin: 0; height: 100%; overflow: hidden; background: #111827;
-                 overscroll-behavior: none; }
-    canvas { display: block; width: 100vw; height: 100vh; height: 100dvh;
-             touch-action: none; user-select: none; -webkit-user-select: none; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+           align-items: center; justify-content: center; gap: 20px; padding: 24px; box-sizing: border-box;
+           font-family: system-ui, sans-serif; background: #111827; color: #f9fafb; }
+    h1 { margin: 0 0 12px; font-size: clamp(2.5rem, 11vw, 4.5rem); color: #fde047; text-align: center; }
+    p { margin: 0; color: #9ca3af; }
+    a.game { display: flex; align-items: center; gap: 18px; width: 100%; max-width: 420px;
+             box-sizing: border-box; padding: 18px 20px; border-radius: 18px;
+             background: #1f2937; color: inherit; text-decoration: none;
+             border: 2px solid #374151; }
+    a.game:active, a.game:hover { border-color: #fde047; }
+    a.game svg { flex: none; width: 72px; height: 72px; border-radius: 12px; }
+    a.game b { display: block; font-size: 1.4rem; margin-bottom: 4px; }
+    a.game span { color: #9ca3af; font-size: 0.95rem; }
   </style>
 </head>
 <body>
-  <canvas id="game"></canvas>
-  <script src="game.js"></script>
+  <h1>Hallo Bruno</h1>
+  <p>Welches Spiel möchtest du spielen?</p>
+
+  <a class="game" href="jetpack.html">
+    <svg viewBox="0 0 72 72" aria-hidden="true">
+      <rect width="72" height="72" fill="#38bdf8"/>
+      <rect y="34" width="72" height="38" fill="#4d9a4a"/>
+      <polygon points="33,34 39,34 62,72 10,72" fill="#4b5563"/>
+      <rect x="44" y="28" width="12" height="16" fill="#e76f51"/>
+      <polygon points="42,28 50,20 58,28" fill="#7f1d1d"/>
+      <polygon points="28,56 32,56 30,66" fill="#f97316"/>
+      <polygon points="34,56 38,56 36,66" fill="#f97316"/>
+      <rect x="26" y="42" width="14" height="14" fill="#dc2626"/>
+      <rect x="28" y="43" width="4" height="12" rx="2" fill="#9ca3af"/>
+      <rect x="34" y="43" width="4" height="12" rx="2" fill="#9ca3af"/>
+      <circle cx="33" cy="37" r="5" fill="#facc15"/>
+    </svg>
+    <div><b>Jetpack</b><span>Fliege zwischen den Häusern durch: wischen und springen.</span></div>
+  </a>
+
+  <a class="game" href="ball.html">
+    <svg viewBox="0 0 72 72" aria-hidden="true">
+      <rect width="72" height="72" fill="#111827"/>
+      <path d="M3 72V3h66v69" fill="none" stroke="#374151" stroke-width="3"/>
+      <circle cx="44" cy="28" r="6" fill="#fde047"/>
+      <rect x="18" y="56" width="30" height="5" rx="2.5" fill="#f9fafb"/>
+    </svg>
+    <div><b>Ballspiel</b><span>Halte den Ball mit dem Strich im Spiel.</span></div>
+  </a>
 </body>
 </html>
